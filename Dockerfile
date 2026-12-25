@@ -1,6 +1,6 @@
 FROM debian:stable-slim
 
-ENV DEBIAN_FRONTEND noninteractive
+ENV DEBIAN_FRONTEND=noninteractive
 
 RUN <<EOF
 set -e
@@ -12,5 +12,3 @@ EOF
 RUN useradd --no-log-init -u 1026 -g 100 -m -s /usr/sbin/nologin serviceuser
 
 USER 1026:100
-
-WORKDIR /home/serviceuser

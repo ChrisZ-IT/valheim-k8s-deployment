@@ -21,8 +21,10 @@ spec:
       nodeSelector:
         requiredCPU: high
       securityContext:
+        runAsUser: 1026
+        runAsGroup: 100
         fsGroup: 100
-        fsGroupChangePolicy: "OnRootMismatch"
+        runAsNonRoot: true
       volumes:
         - name: valheim-gamefiles-volume
           persistentVolumeClaim:
@@ -38,23 +40,21 @@ spec:
       - name: init-steamcmd
         image: docker.io/steamcmd/steamcmd:ubuntu
         imagePullPolicy: Always
-        command: ['sh', '-c', 'steamcmd +force_install_dir /data +login anonymous +app_update 896660 validate +quit && chown -R 1026:100 /data && chmod -R 755 /data']
-        securityContext:
-          allowPrivilegeEscalation: true
+        env:
+        - name: HOME
+          value: /tmp
+        command: ['sh', '-c', 'rm -f /data/valheim-server/steamapps/appmanifest_896660.acf && steamcmd +force_install_dir /data/valheim-server +login anonymous +app_update 896660 validate +quit']
         volumeMounts:
         - name: valheim-gamefiles-volume
-          mountPath: /data
+          mountPath: /data/valheim-server
       containers:
       - name: valheim-server
-        image: docker.io/chriszit/valheim-server-base:1.0.1
+        image: docker.io/chriszit/valheim-server-base:1.0.2
         imagePullPolicy: IfNotPresent
-        workingDir: /home/serviceuser/valheim-server
-        securityContext:
-          runAsUser: 1026
-          runAsGroup: 100
+        workingDir: /data/valheim-server
         resources:
           limits:
-            cpu: "3"
+            cpu: "4"
             memory: "8Gi"
           requests:
             cpu: "1"
@@ -67,6 +67,8 @@ spec:
           name: 2457-udp
           protocol: UDP
         env:
+        - name: HOME
+          value: /data/valheim-server
         - name: SERVER_NAME
           valueFrom:
             configMapKeyRef:
@@ -91,26 +93,25 @@ spec:
           - 'sh'
           - '-c'
           - |
-            chmod 766 -R ~/.config
-            /home/serviceuser/start_server.sh \
+            exec /data/start_server.sh \
               _DOLLAR_SERVER_NAME \
               _DOLLAR_WORLD_NAME \
               _DOLLAR_DIFFICULTY \
               _DOLLAR_JOIN_PASSWORD
         volumeMounts:
         - name: valheim-gamefiles-volume
-          mountPath: /home/serviceuser/valheim-server
+          mountPath: /data/valheim-server
         - name: valheim-saves-volume
-          mountPath: /home/serviceuser/.config
+          mountPath: /data/saves
         - name: valheim-game-configs
-          mountPath: /home/serviceuser/start_server.sh
+          mountPath: /data/start_server.sh
           subPath: start_server.sh
         - name: valheim-game-configs
-          mountPath: /home/serviceuser/.config/unity3d/IronGate/Valheim/adminlist.txt
+          mountPath: /data/saves/adminlist.txt
           subPath: adminlist.txt
         # - name: valheim-game-configs
-        #   mountPath: /home/serviceuser/.config/unity3d/IronGate/Valheim/permittedlist.txt
+        #   mountPath: /data/saves/permittedlist.txt
         #   subPath: permittedlist.txt
         # - name: valheim-game-configs
-        #   mountPath: /home/serviceuser/.config/unity3d/IronGate/Valheim/bannedlist.txt
+        #   mountPath: /data/saves/bannedlist.txt
         #   subPath: bannedlist.txt
