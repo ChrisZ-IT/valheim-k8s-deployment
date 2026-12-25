@@ -16,10 +16,10 @@ prompt_var() {
     echo ""
 }
 
-prompt_var SERVER_NAME       "My Server"     "Enter Server name (Default: 'My Server')"
-prompt_var WORLD_NAME        "$SERVER_NAME"  $'Enter World Name (Default: '"$SERVER_NAME"')'
-prompt_var SERVER_PASSWORD   "none"          $'Enter server password (Default: none)' secret
-prompt_var ADMIN_LIST        ""              $"Enter Comma separated list of Numeric Steam IDs for admin access (Default: 'none')" list
+prompt_var SERVER_NAME       "My Server"     "Enter Server name"
+prompt_var WORLD_NAME        "$SERVER_NAME"  $'Enter World Name'
+prompt_var SERVER_PASSWORD   "none"          $'Enter server password' secret
+prompt_var ADMIN_LIST        ""              $"Enter Comma separated list of Numeric Steam IDs for admin access" list
 
 NO_PASSWORD=false
 if [[ "$SERVER_PASSWORD" == "none" ]]; then
